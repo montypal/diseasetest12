@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disease Detectives Div B - Online Test</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --correct: #27ae60;
+            --incorrect: #c0392b;
+            --light: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f7f6;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--secondary);
+            font-style: italic;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1em;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--light);
+            border-color: var(--accent);
+        }
+
+        .option-btn.selected {
+            background-color: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct);
+            color: white;
+            border-color: var(--correct);
+        }
+
+        .option-btn.wrong {
+            background-color: var(--incorrect);
+            color: white;
+            border-color: var(--incorrect);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback-correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback-incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .section-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 40px 0 20px 0;
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Disease Detectives Division B</h1>
+    <div class="subtitle">2025 UT Austin Invitational Practice Exam</div>
+    <p>Select the best answer for each question. Immediate feedback will be provided.</p>
+</header>
+
+<div id="quiz-container">
+    </div>
+
+<script>
+    // Data extracted from the provided PDF Test and Key
+    const quizData = [
+        // --- SECTION: VOCABULARY ---
+        {
+            section: "Vocabulary",
+            question: "A disease that occurs infrequently and irregularly.",
+            options: ["Sporadic", "Endemic", "Hyperendemic", "Epidemic"],
+            answer: "Sporadic",
+            explanation: "Sporadic refers to a disease that occurs infrequently and irregularly."
+        },
+        {
+            section: "Vocabulary",
+            question: "The constant presence of a disease or infectious agent within a given geographic area or population group.",
+            options: ["Sporadic", "Endemic", "Cluster", "Pandemic"],
+            answer: "Endemic",
+            explanation: "Endemic refers to the constant presence/usual prevalence of a disease within a geographic area."
+        },
+        {
+            section: "Vocabulary",
+            question: "A disease that is constantly present at a high incidence and/or prevalence rate.",
+            options: ["Hyperendemic", "Endemic", "Epidemic", "Virulence"],
+            answer: "Hyperendemic",
+            explanation: "Hyperendemic refers to persistent, high levels of disease occurrence."
+        },
+        {
+            section: "Vocabulary",
+            question: "The occurrence of more cases of disease than expected in a given area or among a specific group of people over a particular period of time.",
+            options: ["Epidemic", "Cluster", "Outbreak", "Pandemic"],
+            answer: "Epidemic",
+            explanation: "An epidemic is the occurrence of more cases of disease than expected in a given area."
+        },
+        {
+            section: "Vocabulary",
+            question: "An aggregation of cases of a disease or other health-related condition, particularly cancer and birth defects, which are closely grouped in time and place.",
+            options: ["Cluster", "Outbreak", "Vector", "Fomite"],
+            answer: "Cluster",
+            explanation: "A cluster is an aggregation of cases grouped in time and place that may or may not be greater than the expected number."
+        },
+        {
+            section: "Vocabulary",
+            question: "An epidemic occurring over a very wide area (several countries or continents) and usually affecting a large proportion of the population.",
+            options: ["Pandemic", "Hyperendemic", "Endemic", "Epizootic"],
+            answer: "Pandemic",
+            explanation: "A pandemic is an epidemic that has spread over several countries or continents."
+        },
+        {
+            section: "Vocabulary",
+            question: "A type of clinical trial in which neither the participants nor the researcher knows which treatment or intervention participants are receiving until the clinical trial is over.",
+            options: ["Double-Blind", "Single-Blind", "Randomized", "Controlled"],
+            answer: "Double-Blind",
+            explanation: "In a double-blind study, neither the participants nor the investigators know who is receiving a particular treatment."
+        },
+        {
+            section: "Vocabulary",
+            question: "An inanimate object that may be contaminated with microorganisms and serves in their transmission.",
+            options: ["Fomite", "Vector", "Agent", "Host"],
+            answer: "Fomite",
+            explanation: "A fomite is an inanimate object (like a doorknob or clothing) that can carry infectious agents."
+        },
+        {
+            section: "Vocabulary",
+            question: "Relating to an illness acquired in a hospital.",
+            options: ["Nosocomial", "Iatrogenic", "Zoonotic", "Chronic"],
+            answer: "Nosocomial",
+            explanation: "Nosocomial infections are those acquired in a hospital or healthcare setting."
+        },
+        {
+            section: "Vocabulary",
+            question: "Relating to illness caused by medical examination or treatment.",
+            options: ["Iatrogenic", "Nosocomial", "Idiopathic", "Systemic"],
+            answer: "Iatrogenic",
+            explanation: "Iatrogenic illness is caused by medical examination or treatment."
+        },
+        {
+            section: "Vocabulary",
+            question: "The first person who acquires the disease from exposure.",
+            options: ["Primary Case", "Index Case", "Secondary Case", "Patient Zero"],
+            answer: "Primary Case",
+            explanation: "The Primary Case is the first person who acquires the disease from exposure."
+        },
+        {
+            section: "Vocabulary",
+            question: "The first case brought to the attention of professionals.",
+            options: ["Index Case", "Primary Case", "Secondary Case", "Sentinel Case"],
+            answer: "Index Case",
+            explanation: "The Index Case is the first case to come to the attention of public health authorities."
+        },
+        {
+            section: "Vocabulary",
+            question: "The resistance of a group to invasion and spread of an infectious agent, based on the resistance to infection of a high proportion of individual members of the group.",
+            options: ["Herd Immunity", "Infectivity", "Pathogenicity", "Virulence"],
+            answer: "Herd Immunity",
+            explanation: "Herd immunity occurs when a high percentage of the community is immune, protecting those who are not."
+        },
+
+        // --- SECTION: EPIDEMIOLOGICAL HISTORY (MC) ---
+        {
+            section: "Epidemiological History",
+            question: "Who is the current director of the CDC (as per the exam context)?",
+            options: ["Rochelle P. Walensky", "Jim O'Neil", "Susan Monarez", "Robert R. Redfield"],
+            answer: "Jim O'Neil",
+            explanation: "According to the 2025 exam key, the director is Jim O'Neil."
+        },
+        {
+            section: "Epidemiological History",
+            question: "Who was the first person to publicly and successfully demonstrate the use of ether anesthesia for surgery?",
+            options: ["Kiyoshi Shiga", "Anton van Leeuwenhoek", "John Graunt", "William T. G. Morton"],
+            answer: "William T. G. Morton",
+            explanation: "William T. G. Morton demonstrated the use of ether anesthesia."
+        },
+        {
+            section: "Epidemiological History",
+            question: "Who is considered the father of epidemiology?",
+            options: ["John Graunt", "John Dalton", "John Snow", "John Gordon"],
+            answer: "John Snow",
+            explanation: "John Snow is considered the father of epidemiology for his work on the Cholera outbreak in London."
+        },
+        {
+            section: "Epidemiological History",
+            question: "Which of the following was the first antibiotic created in 1928?",
+            options: ["Amoxicillin", "Oxacillin", "Ampicillin", "Penicillin"],
+            answer: "Penicillin",
+            explanation: "Penicillin was discovered by Alexander Fleming in 1928."
+        },
+        {
+            section: "Epidemiological History",
+            question: "Who is considered the father of surveillance for his work in the collection and analysis of Britain's mortality data?",
+            options: ["Louis Pasteur", "John Graunt", "William Farr", "Joseph Goldberger"],
+            answer: "William Farr",
+            explanation: "William Farr is known as the father of modern vital statistics and surveillance."
+        },
+        {
+            section: "Epidemiological History",
+            question: "The first formal, large-scale human experiment was a trial for which vaccine?",
+            options: ["Polio", "Smallpox", "Rabies", "Typhoid"],
+            answer: "Polio",
+            explanation: "The 1954 Francis Field Trial for the Salk Polio vaccine was the first large-scale human experiment."
+        },
+        {
+            section: "Epidemiological History",
+            question: "Which of the following diseases was the CDC established to combat the spread of?",
+            options: ["Tuberculosis", "Malaria", "Polio", "Salmonella"],
+            answer: "Malaria",
+            explanation: "The CDC (originally MCWA) was founded to control Malaria in war areas."
+        },
+
+        // --- SECTION: HILL'S CRITERIA (Converted Matching) ---
+        {
+            section: "Hill's Criteria",
+            question: "Mesothelioma is almost exclusively caused by asbestos exposure, and rarely by any other factor. Which of Hill's Criteria does this describe?",
+            options: ["Specificity", "Temporality", "Strength", "Consistency"],
+            answer: "Specificity",
+            explanation: "Specificity refers to a specific exposure being associated with only one disease."
+        },
+        {
+            section: "Hill's Criteria",
+            question: "Lung cancer develops later in life for someone who smoked for years as a teenager. Which of Hill's Criteria does this describe?",
+            options: ["Temporality", "Plausibility", "Coherence", "Analogy"],
+            answer: "Temporality",
+            explanation: "Temporality requires that the exposure (smoking) precedes the effect (cancer)."
+        },
+        {
+            section: "Hill's Criteria",
+            question: "Carcinogens in tobacco smoke can damage DNA, causing mutations that may lead to cancer. Which of Hill's Criteria does this describe?",
+            options: ["Plausibility", "Coherence", "Consistency", "Biological Gradient"],
+            answer: "Plausibility",
+            explanation: "Plausibility refers to a rational biological mechanism that can explain the association."
+        },
+
+        // --- SECTION: BIAS & PATTERNS ---
+        {
+            section: "Bias & Patterns",
+            question: "In a 10-year weight loss trial, participants who fail to lose weight are more likely to drop out. What type of bias is this?",
+            options: ["Attrition / Loss-to-follow-up", "Recall Bias", "Selection Bias", "Confounding"],
+            answer: "Attrition / Loss-to-follow-up",
+            explanation: "Attrition bias occurs when participants drop out of a long-term study differentially."
+        },
+        {
+            section: "Bias & Patterns",
+            question: "A group of persons are all exposed to an infectious agent or a toxin from the same source. What epidemic pattern is this?",
+            options: ["Common Source", "Propagated", "Point Source", "Continuous Source"],
+            answer: "Common Source",
+            explanation: "Common source outbreaks involve exposure of a group to a single noxious influence."
+        },
+        {
+            section: "Bias & Patterns",
+            question: "Transmission between patients occurs, resulting in more than one incubation period with multiple peaks on an epi-curve. What epidemic pattern is this?",
+            options: ["Propagated", "Point Source", "Common Source", "Continuous Common Source"],
+            answer: "Propagated",
+            explanation: "Propagated outbreaks involve person-to-person transmission with multiple waves."
+        }
+    ];
+
+    const quizContainer = document.getElementById('quiz-container');
+
+    function renderQuiz() {
+        let currentSection = "";
+
+        quizData.forEach((item, index) => {
+            // Add Section Header if it changes
+            if (item.section !== currentSection) {
+                const header = document.createElement('h2');
+                header.className = 'section-header';
+                header.textContent = item.section;
+                quizContainer.appendChild(header);
+                currentSection = item.section;
+            }
+
+            // Create Question Card
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q-${index}`;
+
+            // Question Text
+            const questionText = document.createElement('div');
+            questionText.className = 'question-text';
+            questionText.textContent = `${index + 1}. ${item.question}`;
+            card.appendChild(questionText);
+
+            // Options Grid
+            const optionsGrid = document.createElement('div');
+            optionsGrid.className = 'options-grid';
+
+            // Shuffle options for randomness (optional, but good for tests)
+            // const shuffledOptions = [...item.options].sort(() => Math.random() - 0.5);
+            // Keeping fixed order for predictability in this demo
+            const currentOptions = item.options;
+
+            currentOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(index, opt, btn);
+                optionsGrid.appendChild(btn);
+            });
+
+            card.appendChild(optionsGrid);
+
+            // Feedback Container
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback';
+            feedback.id = `feedback-${index}`;
+            card.appendChild(feedback);
+
+            quizContainer.appendChild(card);
+        });
+    }
+
+    function checkAnswer(questionIndex, selectedOption, btnElement) {
+        const questionData = quizData[questionIndex];
+        const feedbackEl = document.getElementById(`feedback-${questionIndex}`);
+        const parentGrid = btnElement.parentElement;
+        const allBtns = parentGrid.querySelectorAll('.option-btn');
+
+        // Disable all buttons in this card after selection
+        allBtns.forEach(btn => btn.disabled = true);
+
+        if (selectedOption === questionData.answer) {
+            // Correct
+            btnElement.classList.add('correct');
+            feedbackEl.className = 'feedback feedback-correct show';
+            feedbackEl.innerHTML = `<strong>Correct!</strong><br>${questionData.explanation}`;
+        } else {
+            // Incorrect
+            btnElement.classList.add('wrong');
+            // Highlight the correct one
+            allBtns.forEach(btn => {
+                if (btn.textContent === questionData.answer) {
+                    btn.classList.add('correct');
+                }
+            });
+            feedbackEl.className = 'feedback feedback-incorrect show';
+            feedbackEl.innerHTML = `<strong>Incorrect.</strong> The correct answer is <strong>${questionData.answer}</strong>.<br>${questionData.explanation}`;
+        }
+    }
+
+    // Initialize
+    renderQuiz();
+
+</script>
+
+</body>
+</html>
